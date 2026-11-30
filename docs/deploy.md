@@ -61,14 +61,15 @@ As máquinas da guarita podem usar o sistema sem login, liberadas por IP:
 
 ## Atualizar uma instalação antiga
 
-O banco não muda de estrutura além das migrações Prisma (aplicadas sozinhas quando o backend sobe). O que muda é o formato dos dados: o sistema novo grava **CPF e CNH só com dígitos** e **placa sem hífen e em maiúsculas** (`ABC1234`, `BRA2E19`), e mostra a máscara apenas na tela. As buscas por QR, placa e CPF comparam o valor exato, então registros antigos com máscara precisam ser normalizados uma vez:
+A estrutura do banco muda pelas migrações Prisma (aplicadas sozinhas quando o backend sobe). Os dados antigos precisam de dois ajustes: o formato dos documentos (passos 3 a 5) e a separação entre militar e veículo (passo 6). Sobre o formato: o sistema novo grava **CPF e CNH só com dígitos** e **placa sem hífen e em maiúsculas** (`ABC1234`, `BRA2E19`), e mostra a máscara apenas na tela. As buscas por QR, placa e CPF comparam o valor exato, então registros antigos com máscara precisam ser normalizados uma vez:
 
 1. Backup antes de tudo: `docker compose --env-file .env -f docker/compose.yaml exec db pg_dump -U <POSTGRES_USER> -d <POSTGRES_DB> -Fc > backup-antes-da-atualizacao.dump`;
 2. Suba a versão nova normalmente (as migrações rodam no início do backend);
 3. Simule: `docker compose --env-file .env -f docker/compose.yaml exec backend npm run normalize:documents`. Nada é gravado; a saída lista o que seria normalizado e o que ficará como está;
 4. Revise a lista "Não alterados": valores inválidos (`N/A`, CPF com dígito errado) e valores que ficariam iguais a outro registro (ex.: o mesmo veículo cadastrado como `ABC-1234` e `ABC1234`). Corrija pela tela o que for importante; o resto continua funcionando, só não será achado pela busca exata;
 5. Grave: o mesmo comando com `-- --apply`. Pode ser repetido sem efeito colateral;
-6. Se houver fotos de permissionário anteriores à criptografia, faça o mesmo com `npm run encrypt:permissionario-images` (simulação e depois `-- --apply`).
+6. Separe militares e veículos: `npm run migrate:militares` (simulação) e depois `-- --apply`, da mesma forma. Cria um Militar por CPF a partir dos veículos e um veículo para cada permissionário com placa. A saída lista o que a S2 deve revisar (CPF pendente, P/G não reconhecido, CNH pendente, dados divergentes, placa repetida). Até rodar, os adesivos antigos continuam funcionando, com o aviso "não migrado". Nada é apagado e pode ser repetido;
+7. Se houver fotos de permissionário anteriores à criptografia, faça o mesmo com `npm run encrypt:permissionario-images` (simulação e depois `-- --apply`).
 
 O script cobre: Veículos (CPF, CNH, placa), Permissionários (placa), Pessoas Não Autorizadas (CPF) e o histórico de entradas (CPF do visitante e placa). Placas fora do padrão no histórico (`N/A` etc.) são mantidas e só aparecem na contagem.
 

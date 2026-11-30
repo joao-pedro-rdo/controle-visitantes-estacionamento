@@ -7,9 +7,9 @@
 | **Usuario** | Uma identidade autenticada que usa o sistema com um perfil de permissao. | Login, conta |
 | **Visitante** | Uma pessoa externa que entra na OM para uma visita pontual. | Pessoa, convidado, civil |
 | **Permissionario** | Um funcionario civil, terceirizado ou prestador de servicos com acesso recorrente a OM. Autorizado enquanto permanecer cadastrado. | Visitante fixo, trabalhador, visitante recorrente |
-| **Militar** | Uma pessoa vinculada a OM cujo uso do estacionamento depende de veiculo cadastrado. | Usuario, proprietario |
+| **Militar** | Uma pessoa vinculada a OM, com PG e CPF, que tem Entrada e Saida proprias e pode ser dona de zero ou mais Veiculos. Nao e excluida: e inativada. | Usuario, proprietario |
 | **Pessoa Nao Autorizada** | Uma pessoa registrada como impedida de entrar na OM inteira. | Bloqueado, impedido |
-| **Proprietario** | A pessoa associada a um veiculo cadastrado. | Dono, titular |
+| **Dono** | O Militar ou Permissionario a quem um Veiculo pertence; no maximo um por Veiculo. | Titular, proprietario |
 
 ## Perfis do sistema
 
@@ -31,7 +31,9 @@
 
 | Termo | Definicao | Alias a evitar |
 | ----- | --------- | -------------- |
-| **Veiculo** | Um automovel cadastrado ou informado para controle de entrada e saida. | Carro, automovel |
+| **Veiculo** | Um automovel cadastrado ou informado, com Entrada e Saida proprias, separadas das do Dono. | Carro, automovel |
+| **Adesivo** | O QR do Veiculo (placa); registra so o Veiculo. | QR do carro |
+| **Cracha** | O QR de um Militar ou Permissionario (CPF); registra so a pessoa. | Cartao, QR do militar |
 | **Placa** | O identificador veicular oficial usado para buscar e controlar um veiculo. | Identificador do veiculo |
 | **Cor do Veiculo** | A cor padronizada do veiculo selecionada em uma lista controlada. | Cor, pintura |
 | **Foto do Veiculo** | A imagem do veiculo associada ao registro de entrada ou cadastro. | Imagem do carro, foto |
@@ -50,7 +52,10 @@
 | Termo | Definicao | Alias a evitar |
 | ----- | --------- | -------------- |
 | **Entrada** | O registro de ingresso de uma pessoa ou veiculo na OM. | Check-in, acesso |
-| **Saida** | O registro de retirada de uma pessoa ou veiculo da OM. | Check-out, baixa |
+| **Saida** | O registro de retirada de uma pessoa ou veiculo da OM. | Check-out |
+| **Presenca** | O fato de uma pessoa ou de um Veiculo estar dentro da OM agora; a da pessoa e a do Veiculo sao independentes. | Status, situacao |
+| **Modo do Leitor** | ENTRADA ou SAIDA: o que cada leitura registra ate a Guarda trocar. | Tipo de leitura |
+| **Saida Nao Registrada** | O encerramento de uma Entrada que ficou aberta, sem inventar horario (nova Entrada, baixa manual ou inativacao). | Saida automatica |
 | **Visita** | Um evento pontual em que um visitante acessa a OM com destino definido; na chegada os dados pre-cadastrados sao aproveitados, a Guarda tira foto e o horario de entrada e marcado. | Entrada de visitante, atendimento |
 | **Agendamento** | O registro antecipado de uma Visita com dados pessoais do Visitante e destino definido. | Reserva, marcacao |
 | **Sessao** | O periodo em que um usuario permanece autenticado no sistema. | Token, JWT, login ativo |
@@ -71,9 +76,11 @@
 - Um **Visitante** deve ter exatamente um **CPF** quando a regra de identificacao civil exigir cadastro completo.
 - Um **Permissionario** deve ter exatamente um **CPF**, pode ter um ou mais **Veiculos** associados e nao possui data de validade enquanto permanecer cadastrado.
 - Um **Permissionario** deve ter **Entrada** e **Saida** controladas separadamente de **Visitante** e **Militar**.
-- Um **Militar** pode estar associado a zero ou mais **Veiculos**, mas so pode usar o estacionamento quando houver **Veiculo** cadastrado; o sistema nao controla a entrada dele na OM.
-- Um **Veiculo** pertence a exatamente um **Proprietario** no cadastro de veiculos.
-- Um **Proprietario** pode ser identificado por **CPF** e pode ter **PG** e **Nome de Guerra** quando for militar.
+- Um **Militar** ou **Permissionario** pode ser **Dono** de zero ou mais **Veiculos**; a **CNH** e exigida pela tela de quem tem **Veiculo** (migracao e CSV aceitam pendente).
+- Um **Veiculo** tem no maximo um **Dono**; sem **Dono** (importado por CSV) nao registra no leitor ate ser vinculado.
+- O **Cracha** registra so a pessoa e o **Adesivo** registra so o **Veiculo**: um **Militar** pode sair a pe e deixar o **Veiculo** dentro.
+- O mesmo **CPF** nao pode estar ativo como **Militar** e como **Permissionario**.
+- **Militar**, **Permissionario** ou **Veiculo** inativo nao registra **Entrada**; o **Veiculo** que ja estava dentro pode sair.
 - Uma **Visita** possui uma **Secao de Destino** e pode representar entregas de material, visitas administrativas ou outros acessos pontuais a OM.
 - Uma **Visita** possui um **Agendamento** antecipado opcional que pre-cadastra os dados do **Visitante**.
 - Uma **Entrada** pode estar relacionada a um **Visitante**, **Permissionario** ou **Militar**.
@@ -101,7 +108,7 @@
 
 > **Dev:** "Se um **Militar** nao tiver **Veiculo** cadastrado, ele esta bloqueado?"
 
-> **Domain expert:** "Nao. Ele continua podendo entrar na OM, mas o sistema so controla a permissao de estacionamento. So a **Pessoa Nao Autorizada** e impedida de entrar na OM inteira."
+> **Domain expert:** "Nao. Ele entra com o **Cracha**, que registra so a pessoa. So a **Pessoa Nao Autorizada** e impedida de entrar na OM inteira."
 
 > **Dev:** "Na tela de veiculos, devo chamar o documento do proprietario de **IDT** ou **CPF**?"
 
@@ -116,7 +123,7 @@
 - "IDT" foi usado na lista de veiculos para representar o documento do proprietario, enquanto cadastro e edicao usam "CPF"; recomendacao: padronizar como **CPF** quando a regra exige CPF validado.
 - "habilitacao" foi usada como nome de campo, mas o termo documental mais preciso e **CNH**; recomendacao: usar **CNH** em rotulos, validacoes e documentacao.
 - "secao" foi usada tanto para origem interna do proprietario na OM quanto para destino do visitante; recomendacao: separar em **Secao de Lotacao** e **Secao de Destino**.
-- "proprietario", "militar" e "usuario" podem se confundir; recomendacao: **Usuario** e quem autentica, **Militar** e o vinculo institucional, e **Proprietario** e a pessoa associada a um **Veiculo**.
+- "dono", "militar" e "usuario" podem se confundir; recomendacao: **Usuario** e quem autentica, **Militar** e o vinculo institucional, e **Dono** e o **Militar** ou **Permissionario** de um **Veiculo**.
 - "registro de visitante" pode significar a pessoa visitante ou uma visita especifica; recomendacao: usar **Visitante** para a pessoa e **Visita** para o evento de acesso.
 - "admin" e "S2" podem se confundir; recomendacao: usar **S2** como nome do perfil de dominio; no contexto de secao, usar **Secao S2** para a secao real da OM.
 - "guarda", "operador" e "vigilante" podem se confundir; recomendacao: usar **Guarda** para o perfil que registra somente a rotina de entrada e saida.
