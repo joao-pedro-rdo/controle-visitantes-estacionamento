@@ -6,7 +6,7 @@ no container do frontend em `/branding/`.
 - `logo.png`: logo do cabeçalho, da tela de login e do favicon (nome configurável em `APP_LOGO_FILE`)
 - `bg-cover.png`: imagem de fundo (nome configurável em `APP_BACKGROUND_FILE`)
 
-Título e cores ficam no `.env` (`APP_TITLE`, `APP_PRIMARY_COLOR`, `APP_SECONDARY_COLOR`).
+O título fica no `.env` (`APP_TITLE`).
 Arquivo ausente faz o sistema usar o padrão embutido na imagem.
 
 Para aplicar mudanças: `docker compose ... up -d` (recria o frontend e regenera `/config.js`).

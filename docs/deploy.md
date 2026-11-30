@@ -43,7 +43,7 @@ O deploy de homologação usa o projeto Compose `controle-homolog`. Os diretóri
 Logo, imagem de fundo, título e cores são definidos por ambiente, no deploy, e não mais pela tela de Configurações:
 
 - os arquivos ficam em `branding/` no host (`BRANDING_DIR`, relativo a `docker/`; padrão `../branding`), montada somente leitura no frontend em `/branding/`;
-- `APP_LOGO_FILE`, `APP_BACKGROUND_FILE`, `APP_TITLE`, `APP_PRIMARY_COLOR` e `APP_SECONDARY_COLOR` ficam no `.env`;
+- `APP_LOGO_FILE`, `APP_BACKGROUND_FILE` e `APP_TITLE` ficam no `.env`;
 - na subida, o container do frontend gera `/config.js` (`frontend/docker/40-app-config.sh`). Arquivo ausente ou valor inválido cai no padrão embutido na imagem;
 - para aplicar uma troca, rode `docker compose ... up -d`. `config.js` e `/branding/` são servidos com `Cache-Control: no-cache` e as imagens levam `?v=<mtime>`, então todos os dispositivos passam a ver a versão nova.
 
