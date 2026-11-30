@@ -40,7 +40,7 @@ O deploy de homologação usa o projeto Compose `controle-homolog`. Os diretóri
 
 ## Identidade Visual
 
-Logo, imagem de fundo, título e cores são definidos por ambiente, no deploy, e não mais pela tela de Configurações:
+Logo, imagem de fundo e título são definidos por ambiente, no deploy, e não mais pela tela de Configurações:
 
 - os arquivos ficam em `branding/` no host (`BRANDING_DIR`, relativo a `docker/`; padrão `../branding`), montada somente leitura no frontend em `/branding/`;
 - `APP_LOGO_FILE`, `APP_BACKGROUND_FILE` e `APP_TITLE` ficam no `.env`;
