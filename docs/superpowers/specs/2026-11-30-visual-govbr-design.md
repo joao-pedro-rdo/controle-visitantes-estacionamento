@@ -106,6 +106,12 @@ Rawline, dentro do app. O `@govbr-ds/core` não inclui os arquivos. Candidato: p
 - **Emojis** usados como ícone (👥 🚗 ⚠️ 🗂️) viram ícones Font Awesome.
 - **Mensagens:** os `alert(` (6 usos em 3 arquivos) viram avisos do Chakra; `confirm(` mantém a confirmação.
 
+### Cadastros (aprovado em 2026-11-30, com mockup)
+
+- Visitante, Agendamento, Veículo, Militar e Permissionário usam o mesmo layout (`FormLayout.jsx`): seções em cartão, campos em 12 colunas, coluna lateral (foto ou orientação) à direita a partir de 1280px e embaixo em telas menores. No celular as ações ficam fixas embaixo.
+- Campos obrigatórios com `*` visual; a validação no envio não muda. Cancelar volta à tela anterior.
+- Não autorizados: fechado por padrão, em pop-up, só no Registro de Visitantes. CPF digitado que esteja na lista mostra um aviso; o registro não é bloqueado (o backend só confere a lista na leitura do QR).
+
 ### 6. Celular
 
 **[decidido]** O layout é responsivo para dispositivos móveis. Regras **[proposta]**:
