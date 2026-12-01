@@ -23,7 +23,6 @@
 | Termo | Definicao | Alias a evitar |
 | ----- | --------- | -------------- |
 | **CPF** | O identificador civil nacional usado para reconhecer visitantes, permissionarios e proprietarios. | IDT, identidade, documento |
-| **CNH** | O documento de habilitacao de motorista usado quando a pessoa dirige um veiculo. | Habilitacao, carteira de motorista |
 | **PG** | A patente ou graduacao militar de uma pessoa militar. | Posto, graduacao quando usado separado |
 | **Nome de Guerra** | O nome operacional curto pelo qual um militar e identificado na rotina da OM. | Nome, nome abreviado |
 
@@ -77,7 +76,7 @@
 - Um **Visitante** deve ter exatamente um **CPF** quando a regra de identificacao civil exigir cadastro completo.
 - Um **Permissionario** deve ter exatamente um **CPF**, pode ter um ou mais **Veiculos** associados e nao possui data de validade enquanto permanecer cadastrado.
 - Um **Permissionario** deve ter **Entrada** e **Saida** controladas separadamente de **Visitante** e **Militar**.
-- Um **Militar** ou **Permissionario** pode ser **Dono** de zero ou mais **Veiculos**; a **CNH** e exigida pela tela de quem tem **Veiculo** (migracao e CSV aceitam pendente).
+- Um **Militar** ou **Permissionario** pode ser **Dono** de zero ou mais **Veiculos**. A CNH nao faz parte do sistema.
 - Um **Veiculo** tem no maximo um **Dono**; sem **Dono** (importado por CSV) nao registra no leitor ate ser vinculado.
 - O **Cracha** registra so a pessoa e o **Adesivo** registra so o **Veiculo**: um **Militar** pode sair a pe e deixar o **Veiculo** dentro.
 - O mesmo **CPF** nao pode estar ativo como **Militar** e como **Permissionario**.
@@ -122,7 +121,6 @@
 ## Flagged ambiguities
 
 - "IDT" foi usado na lista de veiculos para representar o documento do proprietario, enquanto cadastro e edicao usam "CPF"; recomendacao: padronizar como **CPF** quando a regra exige CPF validado.
-- "habilitacao" foi usada como nome de campo, mas o termo documental mais preciso e **CNH**; recomendacao: usar **CNH** em rotulos, validacoes e documentacao.
 - "secao" foi usada tanto para origem interna do proprietario na OM quanto para destino do visitante; recomendacao: separar em **Secao de Lotacao** e **Secao de Destino**.
 - "dono", "militar" e "usuario" podem se confundir; recomendacao: **Usuario** e quem autentica, **Militar** e o vinculo institucional, e **Dono** e o **Militar** ou **Permissionario** de um **Veiculo**.
 - "registro de visitante" pode significar a pessoa visitante ou uma visita especifica; recomendacao: usar **Visitante** para a pessoa e **Visita** para o evento de acesso.
