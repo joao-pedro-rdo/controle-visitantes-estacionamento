@@ -55,7 +55,8 @@
 | **Saida** | O registro de retirada de uma pessoa ou veiculo da OM. | Check-out |
 | **Presenca** | O fato de uma pessoa ou de um Veiculo estar dentro da OM agora; a da pessoa e a do Veiculo sao independentes. | Status, situacao |
 | **Modo do Leitor** | ENTRADA ou SAIDA: o que cada leitura registra ate a Guarda trocar. | Tipo de leitura |
-| **Saida Nao Registrada** | O encerramento de uma Entrada que ficou aberta, sem inventar horario (nova Entrada, baixa manual ou inativacao). | Saida automatica |
+| **Saida Nao Registrada** | O encerramento de uma Entrada que ficou aberta, sem inventar horario (nova Entrada ou inativacao). | Saida automatica |
+| **Baixa Manual** | A Saida registrada pela Guarda ou S2 na lista de Militares ou Veiculos na OM, com o horario da baixa. Consta nos relatorios. | Encerramento |
 | **Visita** | Um evento pontual em que um visitante acessa a OM com destino definido; na chegada os dados pre-cadastrados sao aproveitados, a Guarda tira foto e o horario de entrada e marcado. | Entrada de visitante, atendimento |
 | **Agendamento** | O registro antecipado de uma Visita com dados pessoais do Visitante e destino definido. | Reserva, marcacao |
 | **Sessao** | O periodo em que um usuario permanece autenticado no sistema. | Token, JWT, login ativo |
