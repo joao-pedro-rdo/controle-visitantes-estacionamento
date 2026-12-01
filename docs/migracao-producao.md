@@ -22,7 +22,7 @@ Ensaio em 2026-11-30, em Postgres 15 isolado, com dados fictícios no formato an
 | Situação no sistema antigo | O que fazer |
 |---|---|
 | Entrada de permissionário nunca é encerrada (a saída é um registro à parte); visitantes esquecidos | `close:legacy-entries`. **Sem ele, todo o histórico aparece como "dentro da OM"** |
-| CPF, CNH e placa com máscara | `normalize:documents` |
+| CPF e placa com máscara | `normalize:documents` |
 | Foto de permissionário sem criptografia | `encrypt:permissionario-images` |
 | Militar dentro do cadastro do veículo | `migrate:militares` cria o Militar e vincula |
 | Identidade militar no lugar do CPF (formulário da `main`) ou `N/A` (CSV) | O militar é criado como "CPF pendente", **um por veículo**. O adesivo funciona; o crachá só depois que a S2 preencher o CPF. Quem tem dois carros vira dois cadastros, e a S2 unifica pela tela |

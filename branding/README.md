@@ -7,7 +7,9 @@ no container do frontend em `/branding/`.
 - `bg-cover.png`: imagem de fundo (nome configurável em `APP_BACKGROUND_FILE`)
 
 O título fica no `.env` (`APP_TITLE`).
-Arquivo ausente faz o sistema usar o padrão embutido na imagem.
+Arquivo ausente (ou caminho errado em `BRANDING_DIR`) faz o sistema usar o padrão neutro embutido na
+imagem: um escudo azul e um fundo azul, sem marca de nenhuma OM. O log do frontend diz qual arquivo não
+foi encontrado (`docker compose ... logs frontend`, linhas `app-config:`).
 
 Para aplicar mudanças: `docker compose ... up -d` (recria o frontend e regenera `/config.js`).
 Os navegadores buscam as imagens novas automaticamente.
