@@ -122,9 +122,12 @@ jobs:
           [ -f "$DEPLOY_PATH/ssl/server.key" ] || { echo "::error::Falta $DEPLOY_PATH/ssl/server.key"; fail=1; }
           if [ -f "$DEPLOY_PATH/.env" ]; then
             # Sem IMAGE_ENCRYPTION_KEY (e JWT_SECRET) iguais aos da instalação
-            # antiga, as fotos já gravadas não abrem mais.
+            # antiga, as fotos já gravadas não abrem mais. Chave ausente ou com
+            # menos de 32 caracteres é válida: a das fotos vem do JWT_SECRET.
+            grep -qE '^JWT_SECRET=.+' "$DEPLOY_PATH/.env" \
+              || { echo "::error::JWT_SECRET ausente no .env"; fail=1; }
             grep -qE '^IMAGE_ENCRYPTION_KEY=.{32,}' "$DEPLOY_PATH/.env" \
-              || { echo "::error::IMAGE_ENCRYPTION_KEY ausente ou com menos de 32 caracteres no .env"; fail=1; }
+              || echo "::warning::IMAGE_ENCRYPTION_KEY ausente ou curta: a chave das fotos vem do JWT_SECRET, que não pode mudar"
           fi
           docker version --format 'docker {{.Server.Version}}' || { echo "::error::Usuário do runner sem acesso ao Docker"; fail=1; }
           docker compose version || { echo "::error::docker compose (plugin v2) não instalado"; fail=1; }

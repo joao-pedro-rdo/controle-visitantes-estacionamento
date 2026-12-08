@@ -63,8 +63,6 @@ services:
       - HTTPS=${FRONTEND_HTTPS}
       # Identidade visual (gera /config.js na subida do container)
       - APP_TITLE=${APP_TITLE:-}
-      - APP_PRIMARY_COLOR=${APP_PRIMARY_COLOR:-}
-      - APP_SECONDARY_COLOR=${APP_SECONDARY_COLOR:-}
       - APP_LOGO_FILE=${APP_LOGO_FILE:-logo.png}
       - APP_BACKGROUND_FILE=${APP_BACKGROUND_FILE:-bg-cover.png}
     volumes:
