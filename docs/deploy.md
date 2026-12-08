@@ -5,6 +5,7 @@
 - `develop`: desenvolvimento contínuo; CI roda testes/build, sem publicar imagem nem fazer deploy.
 - `homolog`: promoção explícita de `develop`; CI valida, publica `homolog` e `sha-<commit>`, e implanta no servidor de homologação.
 - `main`: promoção explícita de `homolog`; CI valida, publica `latest` e `sha-<commit>`, e implanta no servidor de produção.
+- tag `vX.Y.Z` em um commit da `main`: `release.yml` adiciona as tags `X.Y.Z` e `X.Y` às imagens `sha-<commit>` já publicadas, sem rebuild.
 
 O repositório central fixa cada versão dos submódulos pelo gitlink. Para publicar código novo, atualize o submódulo e registre o ponteiro no branch do repositório central. Assim cada imagem pode ser relacionada aos commits exatos de backend e frontend usados na composição.
 
@@ -15,6 +16,16 @@ O workflow `deploy-homolog.yml` constrói os dois serviços a partir dos submód
 - `joaoprdo/controle-visitantes-backend:homolog|latest`
 - `joaoprdo/controle-visitantes-frontend:homolog|latest`
 - tags imutáveis `sha-<commit>` para identificar e recuperar uma publicação específica.
+- tags de versão `X.Y.Z` e `X.Y` (ex.: `1.0.0`, `1.0`), criadas por `release.yml` a partir de `sha-<commit>`.
+
+## Como fechar uma versão
+
+1. Leve `develop` para `homolog` (PR) e valide em homologação.
+2. Leve `homolog` para `main` (PR). Espere o `deploy-prod.yml` publicar `sha-<commit>`.
+3. Crie a tag no commit da `main` e envie: `git tag -a v1.1.0 -m "v1.1.0" origin/main && git push origin v1.1.0`. Marque com a mesma versão os commits de `backend/` e `frontend/` fixados pelos gitlinks.
+4. Crie a GitHub Release da tag com as notas da versão e as imagens `:X.Y.Z`.
+
+Versionamento semântico: `X` muda quando a atualização exige ação manual ou quebra compatibilidade (ex.: migração destrutiva), `Y` para funcionalidades novas e `Z` para correções. Em produção, prefira `IMAGE_TAG=X.Y.Z` no `.env`.
 
 Crie os repositórios no Docker Hub e configure nos **Secrets** do repositório central:
 
